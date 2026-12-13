@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api, { errMsg } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import AuthShell from "../components/AuthShell.jsx";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -22,13 +23,22 @@ export default function Login() {
   };
 
   return (
-    <form className="card narrow" onSubmit={submit}>
-      <h2>Log in</h2>
-      {error && <p className="error">{error}</p>}
-      <label>Email<input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-      <label>Password<input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
-      <button className="btn" type="submit">Log in</button>
-      <p className="muted">New here? <Link to="/register">Create an account</Link></p>
-    </form>
+    <AuthShell>
+      <form className="auth-form" onSubmit={submit}>
+        <h2>Welcome back</h2>
+        <p className="muted">Log in to continue your practice.</p>
+        {error && <p className="alert" role="alert">{error}</p>}
+        <label>Email
+          <input type="email" required autoComplete="email" value={form.email}
+                 onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </label>
+        <label>Password
+          <input type="password" required autoComplete="current-password" value={form.password}
+                 onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        </label>
+        <button className="btn btn-block" type="submit">Log in</button>
+        <p className="switch">New here? <Link to="/register">Create an account</Link></p>
+      </form>
+    </AuthShell>
   );
 }

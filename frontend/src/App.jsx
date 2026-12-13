@@ -18,29 +18,35 @@ function Protected({ children, adminOnly = false }) {
 function NavBar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
   return (
-    <nav className="nav">
-      <Link to="/" className="brand">MockTest</Link>
-      <div className="nav-right">
-        {user?.role === "ADMIN" && <Link to="/admin">Admin</Link>}
-        {user ? (
-          <>
-            <span className="muted">{user.name}</span>
-            <button className="btn small" onClick={() => { logout(); navigate("/login"); }}>Log out</button>
-          </>
-        ) : (
-          <Link to="/login">Log in</Link>
-        )}
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link to="/" className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">Mock<b>Test</b></span>
+        </Link>
+        <nav className="topbar-right" aria-label="Main">
+          {user?.role === "ADMIN" && <Link className="navlink" to="/admin">Admin</Link>}
+          <span className="user-chip">
+            <span className="avatar" aria-hidden="true">{initial}</span>
+            <span className="user-name">{user?.name}</span>
+          </span>
+          <button className="btn btn-ghost btn-small" onClick={() => { logout(); navigate("/login"); }}>
+            Log out
+          </button>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
 
 export default function App() {
+  const { user } = useAuth();
   return (
     <>
-      <NavBar />
-      <main className="container">
+      {user && <NavBar />}
+      <main className={user ? "container" : "auth-main"}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

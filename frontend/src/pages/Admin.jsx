@@ -39,46 +39,95 @@ export default function Admin() {
 
   return (
     <>
-      <h2>Admin</h2>
-      {msg && <p className="error">{msg}</p>}
-      <div className="grid">
-        <form className="card" onSubmit={createExam}>
-          <h3>New test</h3>
-          <label>Title<input required maxLength={150} value={examForm.title} onChange={(e) => setExamForm({ ...examForm, title: e.target.value })} /></label>
-          <label>Description<input maxLength={500} value={examForm.description} onChange={(e) => setExamForm({ ...examForm, description: e.target.value })} /></label>
-          <label>Duration (minutes)<input type="number" min={1} max={300} required value={examForm.durationMinutes} onChange={(e) => setExamForm({ ...examForm, durationMinutes: e.target.value })} /></label>
-          <button className="btn" type="submit">Create</button>
-        </form>
-        <div className="card">
-          <h3>Existing tests</h3>
-          {exams.map((x) => (<p key={x.id}><button className="link" onClick={() => open(x.id)}>{x.title}</button> ({x.questionCount} questions)</p>))}
+      <header className="page-head">
+        <div>
+          <h1>Admin</h1>
+          <p className="muted">Create tests and add questions. Only admins can see this page.</p>
+        </div>
+      </header>
+      {msg && <p className="alert" role="alert">{msg}</p>}
+
+      <div className="admin-grid">
+        <div className="admin-left">
+          <form className="panel" onSubmit={createExam}>
+            <h3>New test</h3>
+            <label>Title
+              <input required maxLength={150} value={examForm.title}
+                     onChange={(e) => setExamForm({ ...examForm, title: e.target.value })} />
+            </label>
+            <label>Description
+              <input maxLength={500} value={examForm.description}
+                     onChange={(e) => setExamForm({ ...examForm, description: e.target.value })} />
+            </label>
+            <label>Duration (minutes)
+              <input type="number" min={1} max={300} required value={examForm.durationMinutes}
+                     onChange={(e) => setExamForm({ ...examForm, durationMinutes: e.target.value })} />
+            </label>
+            <button className="btn btn-block" type="submit">Create test</button>
+          </form>
+
+          <div className="panel">
+            <h3>Existing tests</h3>
+            {exams.length === 0 && <p className="muted small">No tests yet.</p>}
+            <ul className="test-list">
+              {exams.map((x) => (
+                <li key={x.id}>
+                  <button className={"list-item" + (selected?.id === x.id ? " is-active" : "")} onClick={() => open(x.id)}>
+                    <span className="strong">{x.title}</span>
+                    <span className="muted small">{x.questionCount} questions</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="admin-right">
+          {!selected ? (
+            <p className="empty">Select a test on the left to see its questions and add new ones.</p>
+          ) : (
+            <>
+              <h2 className="section-title">{selected.title}: {selected.questions.length} questions</h2>
+              {selected.questions.map((x, i) => (
+                <div className="qcard" key={x.id}>
+                  <p className="qno">Question {i + 1}</p>
+                  <p className="qtext">{x.text}</p>
+                  <div className="opts">
+                    {["A", "B", "C", "D"].map((o) => (
+                      <div className={"opt static" + (x.correctOption === o ? " is-correct" : "")} key={o}>
+                        <span className="bubble">{o}</span>
+                        <span className="opt-text">{x["option" + o]}</span>
+                        {x.correctOption === o && <span className="tag ok">Correct answer</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <form className="panel" onSubmit={addQuestion}>
+                <h3>Add a question</h3>
+                <label>Question
+                  <input required maxLength={1000} value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} />
+                </label>
+                <div className="two-col">
+                  {["A", "B", "C", "D"].map((o) => (
+                    <label key={o}>Option {o}
+                      <input required maxLength={300} value={q["option" + o]}
+                             onChange={(e) => setQ({ ...q, ["option" + o]: e.target.value })} />
+                    </label>
+                  ))}
+                </div>
+                <label>Correct answer
+                  <select value={q.correctOption} onChange={(e) => setQ({ ...q, correctOption: e.target.value })}>
+                    {["A", "B", "C", "D"].map((o) => <option key={o}>{o}</option>)}
+                  </select>
+                </label>
+                <button className="btn" type="submit">Add question</button>
+              </form>
+            </>
+          )}
         </div>
       </div>
-
-      {selected && (
-        <>
-          <h3>{selected.title}: {selected.questions.length} questions</h3>
-          {selected.questions.map((x, i) => (
-            <div className="card" key={x.id}>
-              <p><strong>{i + 1}.</strong> {x.text}</p>
-              <p className="muted">A) {x.optionA} | B) {x.optionB} | C) {x.optionC} | D) {x.optionD}. Correct: <strong>{x.correctOption}</strong></p>
-            </div>
-          ))}
-          <form className="card" onSubmit={addQuestion}>
-            <h3>Add question</h3>
-            <label>Question<input required maxLength={1000} value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} /></label>
-            {["A", "B", "C", "D"].map((o) => (
-              <label key={o}>Option {o}<input required maxLength={300} value={q[`option${o}`]} onChange={(e) => setQ({ ...q, [`option${o}`]: e.target.value })} /></label>
-            ))}
-            <label>Correct answer
-              <select value={q.correctOption} onChange={(e) => setQ({ ...q, correctOption: e.target.value })}>
-                {["A", "B", "C", "D"].map((o) => <option key={o}>{o}</option>)}
-              </select>
-            </label>
-            <button className="btn" type="submit">Add question</button>
-          </form>
-        </>
-      )}
     </>
   );
 }

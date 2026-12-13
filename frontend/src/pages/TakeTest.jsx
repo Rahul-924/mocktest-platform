@@ -43,32 +43,65 @@ export default function TakeTest() {
     return () => clearInterval(timer);
   }, [data, submit]);
 
-  if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading test...</p>;
+  if (error) return <p className="alert" role="alert">{error}</p>;
+  if (!data) return <p className="loading">Loading test...</p>;
 
   const mm = String(Math.floor((secondsLeft ?? 0) / 60)).padStart(2, "0");
   const ss = String((secondsLeft ?? 0) % 60).padStart(2, "0");
+  const total = data.questions.length;
   const answered = Object.keys(answers).length;
+  const pct = total ? Math.round((answered * 100) / total) : 0;
+  const jumpTo = (qid) =>
+    document.getElementById("q-" + qid)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
-    <>
-      <div className="sticky">
-        <strong>{data.examTitle}</strong>
-        <span className={secondsLeft < 60 ? "timer danger" : "timer"}>{mm}:{ss}</span>
+    <div className="exam">
+      <div className="exam-main">
+        <header className="exam-head">
+          <h1>{data.examTitle}</h1>
+          <p className="muted">Choose one option per question. Your answers are graded when you submit or when time runs out.</p>
+        </header>
+
+        {data.questions.map((q, i) => (
+          <section className="qcard" id={"q-" + q.id} key={q.id}>
+            <p className="qno">Question {i + 1} of {total}</p>
+            <p className="qtext">{q.text}</p>
+            <div className="opts" role="radiogroup" aria-label={"Question " + (i + 1)}>
+              {["A", "B", "C", "D"].map((opt) => {
+                const on = answers[q.id] === opt;
+                return (
+                  <label className={"opt" + (on ? " is-selected" : "")} key={opt}>
+                    <input type="radio" name={`q${q.id}`} checked={on}
+                           onChange={() => setAnswers({ ...answers, [q.id]: opt })} />
+                    <span className="bubble">{opt}</span>
+                    <span className="opt-text">{q[`option${opt}`]}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
-      {data.questions.map((q, i) => (
-        <div className="card" key={q.id}>
-          <p><strong>{i + 1}.</strong> {q.text}</p>
-          {["A", "B", "C", "D"].map((opt) => (
-            <label className="option" key={opt}>
-              <input type="radio" name={`q${q.id}`} checked={answers[q.id] === opt}
-                     onChange={() => setAnswers({ ...answers, [q.id]: opt })} />
-              {opt}. {q[`option${opt}`]}
-            </label>
-          ))}
+
+      <aside className="exam-side">
+        <div className="sidecard">
+          <p className="side-label">Time left</p>
+          <p className={"timer-big" + (secondsLeft < 60 ? " danger" : "")}>{mm}:{ss}</p>
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}>
+            <span style={{ width: pct + "%" }} />
+          </div>
+          <p className="muted small">{answered} of {total} answered</p>
+          <div className="palette">
+            {data.questions.map((q, i) => (
+              <button type="button" key={q.id} className={"pal" + (answers[q.id] ? " is-done" : "")}
+                      onClick={() => jumpTo(q.id)} aria-label={"Go to question " + (i + 1)}>
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <button className="btn btn-block" onClick={submit}>Submit test</button>
         </div>
-      ))}
-      <button className="btn" onClick={submit}>Submit ({answered}/{data.questions.length} answered)</button>
-    </>
+      </aside>
+    </div>
   );
 }
